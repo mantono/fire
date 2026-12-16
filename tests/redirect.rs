@@ -90,3 +90,10 @@ fn following_two_redirects_displays_the_final_response() {
     assert_response(output, 200, "final response");
     assert_eq!(requests, ["/start", "/middle", "/end"]);
 }
+
+#[test]
+fn stops_at_the_final_response_when_redirects_remain() {
+    let (output, requests) = run(&["-R", &usize::MAX.to_string()]);
+    assert_response(output, 200, "final response");
+    assert_eq!(requests, ["/start", "/middle", "/end"]);
+}
