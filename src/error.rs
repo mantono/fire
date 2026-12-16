@@ -67,7 +67,7 @@ impl Termination for FireError {
             FireError::TemplateKey(_) => ExitCode::from(9),
             FireError::TemplateRendering => ExitCode::from(10),
             FireError::Environment(_) => ExitCode::from(11),
-            FireError::Other(_) => ExitCode::from(1),
+            FireError::Other(_) => ExitCode::FAILURE,
         }
     }
 }

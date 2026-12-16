@@ -31,12 +31,12 @@ use termcolor::{Color, ColorSpec, StandardStream};
 
 fn main() -> ExitCode {
     match exec() {
-        Ok(_) => ExitCode::SUCCESS,
+        Ok(code) => code,
         Err(e) => exit(e),
     }
 }
 
-fn exec() -> Result<(), FireError> {
+fn exec() -> Result<ExitCode, FireError> {
     let args: Args = Args::parse();
     setup_logging(args.verbosity_level);
     log::debug!("Config: {:?}", args);
@@ -45,7 +45,7 @@ fn exec() -> Result<(), FireError> {
 
     if args.print_dbg {
         write(&mut stdout, &dbg_info());
-        return Ok(());
+        return Ok(ExitCode::SUCCESS);
     }
 
     // Read file content
@@ -136,7 +136,7 @@ fn exec() -> Result<(), FireError> {
 
     if !fire {
         log::debug!("Request cancelled by user");
-        return Ok(());
+        return Ok(ExitCode::SUCCESS);
     }
 
     // Make request
@@ -168,13 +168,13 @@ fn exec() -> Result<(), FireError> {
 
     write(&mut stdout, &version);
 
-    let status: String = status.to_string();
-    write_color(&mut stdout, &status, status_color);
+    let status_text: String = status.to_string();
+    write_color(&mut stdout, &status_text, status_color);
 
     let outcome: String = format!(" {} ms {} {}", duration.as_millis(), body_len, unit);
     writeln(&mut stdout, &outcome);
 
-    let border_len: usize = version.len() + status.len() + outcome.len();
+    let border_len: usize = version.len() + status_text.len() + outcome.len();
     let border = "━".repeat(border_len);
     writeln(&mut stdout, &border);
 
@@ -194,7 +194,11 @@ fn exec() -> Result<(), FireError> {
         let content: String = formatters
             .iter()
             .filter(|fmt| fmt.accept(content_type))
-            .fold(body.to_string(), |content, fmt| fmt.format(content).unwrap());
+            .try_fold(body.to_string(), |content, fmt| fmt.format(content))
+            .unwrap_or_else(|_| {
+                log::warn!("Could not format the response body. Showing the original body.");
+                body.to_string()
+            });
 
         io::write(&mut stdout, &content);
         if !content.ends_with('\n') {
@@ -202,7 +206,10 @@ fn exec() -> Result<(), FireError> {
         }
     }
 
-    Ok(())
+    Ok(match args.expect {
+        Some(expected) if status != expected => ExitCode::FAILURE,
+        _ => ExitCode::SUCCESS,
+    })
 }
 
 impl From<SubstitutionError> for FireError {
