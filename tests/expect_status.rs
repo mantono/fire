@@ -57,6 +57,12 @@ fn status_mismatch_fails_even_for_successful_http_response() {
 }
 
 #[test]
+fn status_mismatch_fails_when_actual_status_is_higher_than_expected() {
+    let output: Output = request_status(500, &["--expect", "400"]);
+    assert!(!output.status.success(), "{output:?}");
+}
+
+#[test]
 fn without_expect_only_http_client_and_server_errors_fail() {
     for (status, success) in [
         (200, true),
