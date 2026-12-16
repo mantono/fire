@@ -194,7 +194,11 @@ fn exec() -> Result<(), FireError> {
         let content: String = formatters
             .iter()
             .filter(|fmt| fmt.accept(content_type))
-            .fold(body.to_string(), |content, fmt| fmt.format(content).unwrap());
+            .try_fold(body.to_string(), |content, fmt| fmt.format(content))
+            .unwrap_or_else(|_| {
+                log::warn!("Could not format the response body. Showing the original body.");
+                body.to_string()
+            });
 
         io::write(&mut stdout, &content);
         if !content.ends_with('\n') {
