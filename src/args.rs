@@ -119,7 +119,10 @@ pub struct Args {
     #[clap(short = 'T', long = "timeout", default_value = "30")]
     timeout: usize,
 
-    /// Succeed only if the response has this HTTP status code
+    /// Require this HTTP status code when Fire receives a response
+    ///
+    /// If you cancel at the confirmation prompt or use --debug, Fire skips the request
+    /// and exits with code 0.
     #[clap(short = 'x', long, value_name = "STATUS", value_parser = clap::value_parser!(u16).range(100..=599))]
     pub expect: Option<u16>,
 

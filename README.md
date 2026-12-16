@@ -11,9 +11,11 @@ A HTTP request client for your terminal
 ##### Expect a specific HTTP status
 `fire my_request.yml --expect 500` (or `fire my_request.yml -x 500`)
 
-With `--expect`, Fire exits with code 0 only if the response status matches exactly.
+If Fire receives a response with `--expect` set, its status must match exactly for Fire to exit with code 0.
 Without `--expect`, HTTP 4xx and 5xx responses return a nonzero exit code.
 Fire still prints the response when the status causes the command to fail.
+
+If you cancel at the confirmation prompt or use `--debug`, Fire skips the request and exits with code 0.
 
 ## Request Files
 A request file uses [YAML](https://quickref.me/yaml) (`.yml`) syntax and contains the following properties
