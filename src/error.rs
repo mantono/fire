@@ -21,8 +21,6 @@ pub enum FireError {
     TemplateRendering,
     TemplateKey(String),
     Environment(ParsePropertyError),
-    HttpStatus(u16),
-    UnexpectedStatus { expected: u16, actual: u16 },
     Other(String),
 }
 
@@ -50,10 +48,6 @@ impl Display for FireError {
                 prop::ParsePropertyError::File(file) => format!("Invalid environments file: {file}"),
                 prop::ParsePropertyError::Command(key) => format!("Command assignment failed for variable: {key}"),
             },
-            FireError::HttpStatus(status) => format!("Request failed with HTTP status {status}"),
-            FireError::UnexpectedStatus { expected, actual } => {
-                format!("Expected HTTP status {expected}, got {actual}")
-            }
             FireError::Other(err) => format!("Error: {err}"),
         };
 
@@ -73,9 +67,7 @@ impl Termination for FireError {
             FireError::TemplateKey(_) => ExitCode::from(9),
             FireError::TemplateRendering => ExitCode::from(10),
             FireError::Environment(_) => ExitCode::from(11),
-            FireError::HttpStatus(_) | FireError::UnexpectedStatus { .. } | FireError::Other(_) => {
-                ExitCode::FAILURE
-            }
+            FireError::Other(_) => ExitCode::FAILURE,
         }
     }
 }

@@ -31,12 +31,12 @@ use termcolor::{Color, ColorSpec, StandardStream};
 
 fn main() -> ExitCode {
     match exec() {
-        Ok(_) => ExitCode::SUCCESS,
+        Ok(code) => code,
         Err(e) => exit(e),
     }
 }
 
-fn exec() -> Result<(), FireError> {
+fn exec() -> Result<ExitCode, FireError> {
     let args: Args = Args::parse();
     setup_logging(args.verbosity_level);
     log::debug!("Config: {:?}", args);
@@ -45,7 +45,7 @@ fn exec() -> Result<(), FireError> {
 
     if args.print_dbg {
         write(&mut stdout, &dbg_info());
-        return Ok(());
+        return Ok(ExitCode::SUCCESS);
     }
 
     // Read file content
@@ -136,7 +136,7 @@ fn exec() -> Result<(), FireError> {
 
     if !fire {
         log::debug!("Request cancelled by user");
-        return Ok(());
+        return Ok(ExitCode::SUCCESS);
     }
 
     // Make request
@@ -206,14 +206,10 @@ fn exec() -> Result<(), FireError> {
         }
     }
 
-    match args.expect {
-        Some(expected) if status != expected => Err(FireError::UnexpectedStatus {
-            expected,
-            actual: status,
-        }),
-        None if (400..=599).contains(&status) => Err(FireError::HttpStatus(status)),
-        _ => Ok(()),
-    }
+    Ok(match args.expect {
+        Some(expected) if status != expected => ExitCode::FAILURE,
+        _ => ExitCode::SUCCESS,
+    })
 }
 
 impl From<SubstitutionError> for FireError {

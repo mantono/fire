@@ -12,8 +12,8 @@ A HTTP request client for your terminal
 `fire my_request.yml --expect 500` (or `fire my_request.yml -x 500`)
 
 If Fire receives a response with `--expect` set, its status must match exactly for Fire to exit with code 0.
-Without `--expect`, HTTP 4xx and 5xx responses return a nonzero exit code.
-Fire still prints the response when the status causes the command to fail.
+Without `--expect`, the HTTP status does not affect the exit code.
+If the status does not match, Fire still prints the response but does not print an error message for the mismatch.
 
 If you cancel at the confirmation prompt or use `--debug`, Fire skips the request and exits with code 0.
 

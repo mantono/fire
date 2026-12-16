@@ -52,8 +52,7 @@ fn exact_status_match_succeeds_even_for_http_errors() {
 fn status_mismatch_fails_even_for_successful_http_response() {
     let output: Output = request_status(200, &["-x", "201"]);
     assert!(!output.status.success(), "{output:?}");
-    let stderr = String::from_utf8_lossy(&output.stderr);
-    assert!(stderr.contains("201") && stderr.contains("200"), "{output:?}");
+    assert!(output.stderr.is_empty(), "{output:?}");
 }
 
 #[test]
@@ -63,16 +62,10 @@ fn status_mismatch_fails_when_actual_status_is_higher_than_expected() {
 }
 
 #[test]
-fn without_expect_only_http_client_and_server_errors_fail() {
-    for (status, success) in [
-        (200, true),
-        (399, true),
-        (400, false),
-        (500, false),
-        (599, false),
-    ] {
+fn without_expect_http_status_does_not_affect_exit_code() {
+    for status in [200, 399, 400, 500, 599] {
         let output: Output = request_status(status, &[]);
-        assert_eq!(output.status.success(), success, "{output:?}");
+        assert_eq!(output.status.code(), Some(0), "{output:?}");
     }
 }
 
