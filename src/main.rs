@@ -168,13 +168,13 @@ fn exec() -> Result<(), FireError> {
 
     write(&mut stdout, &version);
 
-    let status: String = status.to_string();
-    write_color(&mut stdout, &status, status_color);
+    let status_text: String = status.to_string();
+    write_color(&mut stdout, &status_text, status_color);
 
     let outcome: String = format!(" {} ms {} {}", duration.as_millis(), body_len, unit);
     writeln(&mut stdout, &outcome);
 
-    let border_len: usize = version.len() + status.len() + outcome.len();
+    let border_len: usize = version.len() + status_text.len() + outcome.len();
     let border = "━".repeat(border_len);
     writeln(&mut stdout, &border);
 
@@ -202,7 +202,14 @@ fn exec() -> Result<(), FireError> {
         }
     }
 
-    Ok(())
+    match args.expect {
+        Some(expected) if status != expected => Err(FireError::UnexpectedStatus {
+            expected,
+            actual: status,
+        }),
+        None if (400..=599).contains(&status) => Err(FireError::HttpStatus(status)),
+        _ => Ok(()),
+    }
 }
 
 impl From<SubstitutionError> for FireError {
