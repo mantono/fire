@@ -5,6 +5,7 @@ on:
       - "**/Cargo.toml"
       - "**/Cargo.lock"
       - "src/**"
+      - "httpx/**"
       - "tests/**"
       - "examples/**"
       - ".github/workflows/rust.yml"
@@ -30,7 +31,7 @@ jobs:
       - name: Build
         run: cargo build --all-features
       - name: Run tests
-        run: cargo test
+        run: cargo test --workspace
 
   lint:
     runs-on: ubuntu-latest

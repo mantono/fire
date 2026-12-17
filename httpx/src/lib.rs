@@ -122,20 +122,22 @@ impl FromStr for HttpRequest {
 impl From<HttpRequest> for (ureq::Request, Option<String>) {
     fn from(req: HttpRequest) -> Self {
         let url = req.url().unwrap();
-        let request: ureq::Request = req.headers.iter().fold(
-            ureq::request(req.method.as_ref(), url.as_str()),
-            |r, (key, value)| {
-                let key: &str = key.as_str();
-                let value: &str = match value.to_str() {
-                    Ok(v) => v,
-                    Err(_) => panic!("Unable to parse header value for key '{}': {:?}", key, value),
-                };
-                r.set(key, value)
-            },
-        );
+        let request: ureq::Request =
+            with_headers(ureq::request(req.method.as_ref(), url.as_str()), &req.headers);
 
-        (request, req.body().clone())
+        (request, req.body)
     }
+}
+
+fn with_headers(request: ureq::Request, headers: &HeaderMap) -> ureq::Request {
+    headers.iter().fold(request, |r, (key, value)| {
+        let key: &str = key.as_str();
+        let value: &str = match value.to_str() {
+            Ok(v) => v,
+            Err(_) => panic!("Unable to parse header value for key '{}': {:?}", key, value),
+        };
+        r.set(key, value)
+    })
 }
 
 pub struct HttpResponse {

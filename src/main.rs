@@ -141,7 +141,8 @@ fn exec() -> Result<ExitCode, FireError> {
 
     // Make request
     let start: Instant = Instant::now();
-    let response: httpx::HttpResponse = httpx::request::call(request, args.timeout())?;
+    let response: httpx::HttpResponse =
+        httpx::request::call_with_redirects(request, args.timeout(), args.redirects)?;
     let end: Instant = Instant::now();
     let duration: Duration = end.duration_since(start);
 

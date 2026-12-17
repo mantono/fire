@@ -119,6 +119,13 @@ pub struct Args {
     #[clap(short = 'T', long = "timeout", default_value = "30")]
     timeout: usize,
 
+    /// Follow at most COUNT redirects
+    ///
+    /// A count of zero prints the first response without following redirects.
+    /// Fire never follows a redirect from HTTPS to HTTP.
+    #[clap(short = 'R', long = "redirect", default_value = "0", value_name = "COUNT")]
+    pub redirects: usize,
+
     /// Require this HTTP status code when Fire receives a response
     ///
     /// If you cancel at the confirmation prompt or use --debug, Fire skips the request

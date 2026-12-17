@@ -17,6 +17,14 @@ If the status does not match, Fire still prints the response but does not print 
 
 If you cancel at the confirmation prompt or use `--debug`, Fire skips the request and exits with code 0.
 
+##### Follow redirects
+`fire my_request.yml --redirect 2` (or `fire my_request.yml -R 2`)
+
+By default, Fire does not follow redirects and prints the first response.
+Set `--redirect` to the maximum number of redirects to follow. A value of `0` keeps the default behavior.
+When Fire reaches the limit, it prints the last response it received. If you also use `--expect`, Fire checks that response.
+Fire never follows a redirect from HTTPS to HTTP.
+
 ## Request Files
 A request file uses [YAML](https://quickref.me/yaml) (`.yml`) syntax and contains the following properties
 
