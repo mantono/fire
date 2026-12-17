@@ -32,12 +32,16 @@ pub fn call_with_redirects(
         else {
             break;
         };
-        url = redirect_url(&url, location)?;
+        let next_url: Url = redirect_url(&url, location)?;
+        if url.origin() != next_url.origin() {
+            // Let ureq set Host for the new origin.
+            headers.remove(HOST);
+        }
+        url = next_url;
         method = next_method;
 
-        // Let ureq set the new Host. Do not forward credentials or send the body again.
+        // Do not forward credentials or send the body again.
         for name in [
-            HOST,
             AUTHORIZATION,
             PROXY_AUTHORIZATION,
             COOKIE,
